@@ -1,0 +1,11 @@
+{ 
+"name": "HLF-UniNetwork", 
+"dockerComposeFile": [ 
+"docker-compose.yml" 
+], 
+"service": "development", 
+"workspaceFolder": "/workspaces/bpac/", 
+"features": { 
+"ghcr.io/devcontainers/features/docker-in-docker:2":{} 
+}, 
+}
