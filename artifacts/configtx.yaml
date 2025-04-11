@@ -1,0 +1,251 @@
+---
+Organizations:
+
+  - &AnimalShelter
+    Name: AnimalShelterMSP
+    ID: AnimalShelterMSP
+    MSPDir: crypto-config/peerOrganizations/animalshelter.bt/msp
+    Policies: &AnimalShelterPolicies
+      Readers:
+        Type: Signature
+        Rule: "OR('AnimalShelterMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('AnimalShelterMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('AnimalShelterMSP.member')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('AnimalShelterMSP.member')"
+    AnchorPeers:
+      - Host: animalshelter
+        Port: 7051
+
+  - &Adopter
+    Name: AdopterMSP
+    ID: AdopterMSP
+    MSPDir: crypto-config/peerOrganizations/adopter.bt/msp
+    Policies: &AdopterPolicies
+      Readers:
+        Type: Signature
+        Rule: "OR('AdopterMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('AdopterMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('AdopterMSP.member')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('AdopterMSP.member')"
+    AnchorPeers:
+      - Host: adopter
+        Port: 8051
+
+  - &VetAuthority
+    Name: VetAuthorityMSP
+    ID: VetAuthorityMSP
+    MSPDir: crypto-config/peerOrganizations/vetauthority.bt/msp
+    Policies: &VetAuthorityPolicies
+      Readers:
+        Type: Signature
+        Rule: "OR('VetAuthorityMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('VetAuthorityMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('VetAuthorityMSP.member')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('VetAuthorityMSP.member')"
+    AnchorPeers:
+      - Host: vetauthority
+        Port: 9051
+    
+  - &OrdererOrg
+    Name: OrdererOrg
+    ID: OrdererMSP
+    MSPDir: crypto-config/ordererOrganizations/fabric-network.bt/msp
+    Policies: &OrdererPolicies
+      Readers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+
+Orderer:
+  OrdererType: etcdraft
+  Addresses:
+    - orderer1.fabric-network.bt:7050
+    - orderer2.fabric-network.bt:8050
+    - orderer3.fabric-network.bt:9050
+
+  EtcdRaft:
+    Consenters:
+      - Host: orderer1.fabric-network.bt
+        Port: 7050
+        ClientTLSCert: crypto-config/ordererOrganizations/fabric-network.bt/orderers/orderer1.fabric-network.bt/tls/server.crt
+        ServerTLSCert: crypto-config/ordererOrganizations/fabric-network.bt/orderers/orderer1.fabric-network.bt/tls/server.crt
+
+      - Host: orderer2.fabric-network.bt
+        Port: 8050
+        ClientTLSCert: crypto-config/ordererOrganizations/fabric-network.bt/orderers/orderer2.fabric-network.bt/tls/server.crt
+        ServerTLSCert: crypto-config/ordererOrganizations/fabric-network.bt/orderers/orderer2.fabric-network.bt/tls/server.crt
+
+      - Host: orderer3.fabric-network.bt
+        Port: 9050
+        ClientTLSCert: crypto-config/ordererOrganizations/fabric-network.bt/orderers/orderer3.fabric-network.bt/tls/server.crt
+        ServerTLSCert: crypto-config/ordererOrganizations/fabric-network.bt/orderers/orderer3.fabric-network.bt/tls/server.crt
+
+  BatchTimeout: 2s
+  BatchSize:
+    MaxMessageCount: 10
+    AbsoluteMaxBytes: 99 MB
+    PreferredMaxBytes: 512 KB
+  Capabilities:
+    V2_0: true
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    BlockValidation:
+        Type: ImplicitMeta
+        Rule: "ANY Writers"
+
+
+# APPLICATION
+Application: &ApplicationDefaults
+  Policies: &ApplicationDefaultPolicies
+    LifecycleEndorsement:
+      Type: ImplicitMeta
+      Rule: "ANY Endorsement"
+    Endorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+  Organizations:
+
+
+Channel: &ChannelDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    BlockValidation:
+        Type: ImplicitMeta
+        Rule: "ANY Writers"
+
+Profiles:
+
+  PetRecordsChannel:
+    <<: *ChannelDefaults
+    Consortium: AdoptionConsortium
+    Application:
+      <<: *ChannelDefaults
+      Organizations:
+        - *AnimalShelter
+        - *VetAuthority
+      Policies:
+        Readers:
+          Type: ImplicitMeta
+          Rule: "ANY Readers"
+        Writers:
+          Type: ImplicitMeta
+          Rule: "ANY Writers"
+        Admins:
+          Type: ImplicitMeta
+          Rule: "MAJORITY Admins"
+
+  AdoptionChannel:
+    <<: *ChannelDefaults
+    Consortium: AdoptionConsortium
+    Application:
+      Organizations:
+        - *AnimalShelter
+        - *Adopter
+      Capabilities:
+        V2_0: true
+      Policies:
+        Readers:
+          Type: ImplicitMeta
+          Rule: "ANY Readers"
+        Writers:
+          Type: ImplicitMeta
+          Rule: "ANY Writers"
+        Admins:
+          Type: ImplicitMeta
+          Rule: "MAJORITY Admins"
+
+  SampleMultiNodeEtcdRaft:
+    <<: *ChannelDefaults
+    Orderer:
+      OrdererType: etcdraft
+      Addresses:
+        - orderer1.fabric-network.bt:7050
+        - orderer2.fabric-network.bt:8050
+        - orderer3.fabric-network.bt:9050
+      EtcdRaft:
+        Consenters:
+          - Host: orderer1.fabric-network.bt
+            Port: 7050
+            ClientTLSCert: crypto-config/ordererOrganizations/fabric-network.bt/orderers/orderer1.fabric-network.bt/tls/server.crt
+            ServerTLSCert: crypto-config/ordererOrganizations/fabric-network.bt/orderers/orderer1.fabric-network.bt/tls/server.crt
+          - Host: orderer2.fabric-network.bt
+            Port: 8050
+            ClientTLSCert: crypto-config/ordererOrganizations/fabric-network.bt/orderers/orderer2.fabric-network.bt/tls/server.crt
+            ServerTLSCert: crypto-config/ordererOrganizations/fabric-network.bt/orderers/orderer2.fabric-network.bt/tls/server.crt
+          - Host: orderer3.fabric-network.bt
+            Port: 9050
+            ClientTLSCert: crypto-config/ordererOrganizations/fabric-network.bt/orderers/orderer3.fabric-network.bt/tls/server.crt
+            ServerTLSCert: crypto-config/ordererOrganizations/fabric-network.bt/orderers/orderer3.fabric-network.bt/tls/server.crt
+      Capabilities:
+        V2_0: true
+      Policies:
+        Readers:
+          Type: ImplicitMeta
+          Rule: "ANY Readers"
+        Writers:
+          Type: ImplicitMeta
+          Rule: "ANY Writers"
+        Admins:
+          Type: ImplicitMeta
+          Rule: "MAJORITY Admins"
+        BlockValidation:
+          Type: ImplicitMeta
+          Rule: "ANY Writers"
+    Consortiums:
+      AdoptionConsortium:
+        Organizations:
+          - *AnimalShelter
+          - *Adopter
+          - *VetAuthority
+      

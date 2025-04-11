@@ -1,0 +1,52 @@
+# ---------------------------------------------------------------------------
+# "OrdererOrgs" - Definition of organizations managing orderer nodes
+# ---------------------------------------------------------------------------
+OrdererOrgs:
+  - Name: Orderer
+    Domain: fabric-network.bt
+    EnableNodeOUs: false
+
+    Specs:
+      - Hostname: orderer1
+      - Hostname: orderer2
+      - Hostname: orderer3
+
+# ---------------------------------------------------------------------------
+# "PeerOrgs" - Definition of organizations managing peer nodes
+# ---------------------------------------------------------------------------
+PeerOrgs:
+  # ---------------------------------------------------------------------------
+  # Org1 - Animal Shelter Organization
+  # ---------------------------------------------------------------------------
+  - Name: AnimalShelter
+    Domain: animalshelter.bt
+    EnableNodeOUs: false
+    Specs:
+      - Hostname: animalshelter
+        CommonName: animalshelter
+    Users:
+      Count: 1
+
+  # ---------------------------------------------------------------------------
+  # Org2 - Adopter Organization
+  # ---------------------------------------------------------------------------
+  - Name: Adopter
+    Domain: adopter.bt
+    EnableNodeOUs: false
+    Specs:
+      - Hostname: adopter
+        CommonName: adopter
+    Users:
+      Count: 1
+
+  # ---------------------------------------------------------------------------
+  # Org3 - Veterinary Authority Organization
+  # ---------------------------------------------------------------------------
+  - Name: VetAuthority
+    Domain: vetauthority.bt
+    EnableNodeOUs: false
+    Specs:
+      - Hostname: vetauthority
+        CommonName: vetauthority
+    Users:
+      Count: 1
