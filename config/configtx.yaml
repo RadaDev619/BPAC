@@ -1,0 +1,242 @@
+# Sets up the 3 orgs in the network
+# CAPABILITIES
+Capabilities:
+  Application: &ApplicationCapabilities
+    V2_0: true
+  Orderer: &OrdererCapabilities
+    V2_0: true
+  Channel: &ChannelCapabilities
+    V2_0: true 
+# ORGANIZATIONS
+Organizations:
+  - &Orderer
+    Name: Orderer
+    ID: OrdererMSP
+    MSPDir: ./crypto-config/ordererOrganizations/pawchain.com/msp
+    Policies: &OrdererPolicies
+      Readers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('OrdererMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+
+  - &Shelter
+    Name: Shelter
+    ID: ShelterMSP
+    MSPDir: ./crypto-config/peerOrganizations/shelter.com/msp
+    Policies: &shelterPolicies
+      Readers:
+        Type: Signature
+        Rule: "OR('ShelterMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('ShelterMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('ShelterMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('ShelterMSP.member')"
+    AnchorPeers:
+      - Host: shelter.com
+        Port: 7051
+
+  - &Adopter
+    Name: Adopter
+    ID: AdopterMSP
+    MSPDir: ./crypto-config/peerOrganizations/petadopter.com/msp
+    Policies: &adopterPolicies
+      Readers:
+        Type: Signature
+        Rule: "OR('AdopterMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('AdopterMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('AdopterMSP.member')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('AdopterMSP.member')"
+    AnchorPeers:
+      - Host: petadopter.com
+        Port: 7051
+
+
+  - &Vet
+    Name: Vet
+    ID: VetMSP
+    MSPDir: ./crypto-config/peerOrganizations/petvet.com/msp
+    Policies: &vetPolicies
+      Readers:
+        Type: Signature
+        Rule: "OR('VetMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('VetMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('VetMSP.member')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('VetMSP.member')"
+    AnchorPeers:
+      - Host: petvet.com
+        Port: 7051
+
+# ORDERER
+Orderer: &OrdererDefaults
+  OrdererType: solo
+  Addresses:
+    # UPDATE THE IP ADDRESS
+    - orderer.pawchain.com:7050
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "ANY Admins"
+    BlockValidation:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+  BatchTimeout: 2s
+  BatchSize:
+    MaxMessageCount: 10
+    AbsoluteMaxBytes: 98 MB
+    PreferredMaxBytes: 512 KB
+  Capabilities:
+    <<: *OrdererCapabilities
+
+# APPLICATION
+Application: &ApplicationDefaults
+  ACLs: &ACLsDefault
+    # ACL policy for lscc's "getid" function
+    lscc/ChaincodeExists: /Channel/Application/Readers
+    # ACL policy for lscc's "getdepspec" function
+    lscc/GetDeploymentSpec: /Channel/Application/Readers
+    # ACL policy for lscc's "getccdata" function
+    lscc/GetChaincodeData: /Channel/Application/Readers
+    # ACL Policy for lscc's "getchaincodes" function
+    lscc/GetInstantiatedChaincodes: /Channel/Application/Readers
+    #---Query System Chaincode (qscc) function to policy mapping for access control---#
+    # ACL policy for qscc's "GetChainInfo" function
+    qscc/GetChainInfo: /Channel/Application/Readers
+    # ACL policy for qscc's "GetBlockByNumber" function
+    qscc/GetBlockByNumber: /Channel/Application/Readers
+    # ACL policy for qscc's "GetBlockByHash" function
+    qscc/GetBlockByHash: /Channel/Application/Readers
+    # ACL policy for qscc's "GetTransactionByID" function
+    qscc/GetTransactionByID: /Channel/Application/Readers
+    # ACL policy for qscc's "GetBlockByTxID" function
+    qscc/GetBlockByTxID: /Channel/Application/Readers
+    #---Configuration System Chaincode (cscc) function to policy mapping for access control---#
+    # ACL policy for cscc's "GetConfigBlock" function
+    cscc/GetConfigBlock: /Channel/Application/Readers
+    # ACL policy for cscc's "GetConfigTree" function
+    cscc/GetConfigTree: /Channel/Application/Readers
+    # ACL policy for cscc's "SimulateConfigTreeUpdate" function
+    cscc/SimulateConfigTreeUpdate: /Channel/Application/Readers
+    #---Miscellanesous peer function to policy mapping for access control---#
+    # ACL policy for invoking chaincodes on peer
+    peer/Propose: /Channel/Application/Writers
+    # ACL policy for chaincode to chaincode invocation
+    peer/ChaincodeToChaincode: /Channel/Application/Readers
+    #---Events resource to policy mapping for access control###---#
+    # ACL policy for sending block events
+    event/Block: /Channel/Application/Readers
+    # ACL policy for sending filtered block events
+    event/FilteredBlock: /Channel/Application/Readers
+    # Chaincode Lifecycle Policies introduced in Fabric 2.x
+    # ACL policy for _lifecycle's "CheckCommitReadiness" function
+    _lifecycle/CheckCommitReadiness: /Channel/Application/Writers
+    # ACL policy for _lifecycle's "CommitChaincodeDefinition" function
+    _lifecycle/CommitChaincodeDefinition: /Channel/Application/Writers
+    # ACL policy for _lifecycle's "QueryChaincodeDefinition" function
+    _lifecycle/QueryChaincodeDefinition: /Channel/Application/Readers
+
+  Policies: &ApplicationDefaultPolicies
+    # --channel-config-policy
+    Endorsement:
+      Type: ImplicitMeta
+      Rule: "ANY Endorsement"
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "ANY Admins"
+    LifecycleEndorsement:
+      Type: ImplicitMeta
+      Rule: "ANY Endorsement"
+  Capabilities:
+    <<: *ApplicationCapabilities
+
+    
+# CHANNEL
+Channel: &ChannelDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "ANY Admins"
+  Capabilities:
+    <<: *ChannelCapabilities
+# PROFILES
+Profiles:
+  PawChainGenesis: #profilr name
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - <<: *Orderer
+    Consortiums:
+      PawChainConsortium:
+        Organizations:
+          - <<: *Shelter
+          - <<: *Adopter
+          - <<: *Vet
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+          - <<: *Shelter
+          - <<: *Adopter
+          - <<: *Vet
+          
+  PawChainChannel:
+    <<: *ChannelDefaults
+    Consortium: PawChainConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+          - <<: *Shelter
+          - <<: *Adopter
+          - <<: *Vet
+
+# configtxgen -outputBlock ./orderer/pawchaingenesis.block -channelID ordererchannel -profile PawChainGenesis
+# configtxgen -outputCreateChannelTx ./pawchainchannel/pawchainchannel.tx -channelID pawchainchannel -profile PawChainChannel
+
+
+
+
+
+# This code is a configuration file for setting up a Hyperledger Fabric network
+# The configtx.yaml file is used to build the initial channel configuration that is stored in the genesis block.

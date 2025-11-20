@@ -1,0 +1,47 @@
+{
+  "name": "PawChain",
+  "version": "1.0.0",
+  "channels": {
+    "pawchainchannel": {
+      "orderers": ["orderer.pawchain.com"],
+      "peers": {
+        "peer0.shelter.com": {},
+        "peer0.adopter.petadopter.com": {},
+        "peer0.vet.petvet.com": {}  
+      }
+    }
+  },
+  "organizations": {
+    "Shelter": {
+      "mspid": "ShelterMSP",
+      "peers": ["peer0.shelter.com"]
+    },
+    "Adopter": {
+      "mspid": "AdopterMSP",
+      "peers": ["peer0.adopter.petadopter.com"]
+    },
+    "Vet": {
+      "mspid": "VetMSP",
+      "peers": ["peer0.vet.petvet.com"]
+    }
+  },
+  "orderers": {
+    "orderer.pawchain.com": {
+      "url": "grpc://orderer.pawchain.com:7050",
+      "grpcOptions": {
+        "ssl-target-name-override": "orderer.pawchain.com"
+      }
+    }
+  },
+  "peers": {
+    "peer0.shelter.com": {
+      "url": "grpc://peer0.shelter.com:7051"
+    },
+    "peer0.adopter.petadopter.com": {
+      "url": "grpc://peer0.adopter.petadopter.com:7051"
+    },
+    "peer0.vet.petvet.com": {
+      "url": "grpc://peer0.vet.petvet.com:7051"
+    }
+  }
+}

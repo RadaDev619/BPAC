@@ -1,0 +1,70 @@
+General:
+  BootstrapMethod: file
+  BootstrapFile: /var/hyperledger/config/pawchaingenesis.block
+  # Blockchain crypto service provider
+  BCCSP: #specifies the default crypto graphic service provider
+    Default: SW #sortware 
+    SW:
+      HASH: SHA2
+      Security: 256
+      FileKeyStore:
+        Keystore:  
+  LocalMSPDir: /var/hyperledger/msp
+  LocalMSPID: OrdererMSP
+  ListenAddress: 0.0.0.0
+  ListenPort: 7050
+  Cluster: #maintaining distributed and fault-tolerant network
+    SendBufferSize: 10 
+    ClientCertificate:
+    ClientPrivateKey:
+    ListenPort:
+    ListenAddress:
+    ServerCertificate:
+    ServerPrivateKey:
+  Keepalive: #maintaining active connections between the orderer and clients : sending keepalive probe(heart beats)
+    ServerMinInterval: 60s
+    ServerInterval: 7200s
+    ServerTimeout: 20s
+  TLS:
+    Enabled: false
+    PrivateKey: ./server.key
+    Certificate: ./server.crt
+    RootCAs:
+      - ./ca.crt
+    ClientAuthRequired: false
+    ClientRootCAs:
+
+FileLedger: #path at which the leadger will be stored 
+  Location: /var/ledger
+  Prefix: hyperledger-fabric-ordererledger
+
+Debug:
+  BroadcastTraceDir:
+  DeliverTraceDir:
+
+Operations:
+  ListenAddress: 127.0.0.1:8443
+  TLS:
+    Enabled: false
+    Certificate:
+    PrivateKey:
+    ClientAuthRequired: false
+    RootCAs: []
+
+Metrics:
+  Provider: disabled
+  Statsd:
+    Network: udp
+    Address: 127.0.0.1:8125
+    WriteInterval: 30s
+    Prefix:
+    
+Consensus:
+  WALDir: /var/hyperledger/production/orderer/etcdraft/wal #write ahead log : storing of transactions before they are committed to the blockchain.
+  SnapDir: /var/hyperledger/production/orderer/etcdraft/snapshot # periodic backups of the state database :  copies of the current state of the blockchain ledger taken at regular intervals
+
+
+
+# setting up the orderer server 
+# The orderer also handles communication between the client application and the peers,
+# boostrap the orderer with the genisis block

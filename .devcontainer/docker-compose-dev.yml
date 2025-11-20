@@ -1,0 +1,125 @@
+version: '3.8'
+networks:
+  pawchain-nets:
+    name: pawchain-nets
+    external: true
+volumes:
+  orderer-data:
+  peer0.shelter.com:
+  peer0.adopter.petadopter.com:
+  peer0.vet.petvet.com:
+ 
+
+
+services:
+  development:
+    container_name: pawchain-dev
+    build:
+      context: .
+      dockerfile: Dockerfile.Dev
+    command: sleep infinity
+    stop_grace_period: 5s
+    volumes:
+      - ../..:/workspaces:cached
+    networks:
+      - pawchain-nets
+
+  orderer.pawchain.com:
+    container_name: orderer.pawchain.com
+    image: hyperledger/fabric-orderer:$IMAGE_TAG
+    command: orderer
+    # Override environment variables for orderer in this section
+    environment:
+      - FABRIC_CFG_PATH=/var/hyperledger/config
+      - FABRIC_LOGGING_SPEC=ERROR
+    # Host folder mappings
+    volumes:
+      # Folder with genesis block
+      - ${PWD}/config/orderer:/var/hyperledger/config
+      # Map the folder with MSP for orderer
+      - ${PWD}/config/crypto-config/ordererOrganizations/pawchain.com/orderers/orderer.pawchain.com/msp:/var/hyperledger/msp
+      # Added to support the TLS setup
+      - ${PWD}/config/crypto-config/ordererOrganizations/pawchain.com/orderers/orderer.pawchain.com/tls:/var/hyperledger/tls
+      - orderer-data:/var/ledger
+    ports:
+      - 7050:7050
+      - 8443:8443
+    networks:
+      - pawchain-nets
+
+  peer0.shelter.com:
+    container_name: peer0.shelter.com
+    hostname: peer0.shelter.com
+    image: hyperledger/fabric-peer:$IMAGE_TAG
+    environment:
+      - FABRIC_CFG_PATH=/var/hyperledger/config
+      - FABRIC_LOGGING_SPEC=WARNING
+      - CORE_PEER_LOCALMSPID=ShelterMSP
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=pawchain-nets
+      - CORE_PEER_ADDRESS=peer0.shelter.com:7051
+    command: peer node start
+    volumes:
+      - ${PWD}/config/shelter:/var/hyperledger/config
+      - ${PWD}/config/crypto-config/peerOrganizations/shelter.com/peers/peer0.shelter.com/msp:/var/hyperledger/msp
+      - ${PWD}/config/crypto-config/peerOrganizations/shelter.com/peers/peer0.shelter.com/tls:/var/hyperledger/tls
+      - /var/run/:/var/run/
+      - peer0.shelter.com:/var/hyperledger/production
+    depends_on:
+      - orderer.pawchain.com
+    ports:
+      - 7051:7051
+      - 7052:7052
+      - 8444:8444
+
+    networks:
+      - pawchain-nets
+
+  peer0.adopter.petadopter.com:
+    container_name: peer0.adopter.petadopter.com
+    image: hyperledger/fabric-peer:$IMAGE_TAG
+    environment:
+      - FABRIC_CFG_PATH=/var/hyperledger/config
+      - FABRIC_LOGGING_SPEC=WARNING
+      - CORE_PEER_LOCALMSPID=AdopterMSP
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=pawchain-nets
+      - CORE_PEER_ADDRESS=peer0.adopter.petadopter.com:7051
+    command: peer node start
+    volumes:
+      - ${PWD}/config/adopter:/var/hyperledger/config
+      - ${PWD}/config/crypto-config/peerOrganizations/petadopter.com/peers/peer0.adopter.petadopter.com/msp:/var/hyperledger/msp
+      - ${PWD}/config/crypto-config/peerOrganizations/petadopter.com/peers/peer0.adopter.petadopter.com/tls:/var/hyperledger/tls
+      - /var/run/:/var/run/
+      - peer0.adopter.petadopter.com:/var/hyperledger/production
+    depends_on:
+      - orderer.pawchain.com
+    ports:
+      - 7053:7051
+      - 7054:7052
+      - 8445:8445
+    networks:
+      - pawchain-nets
+
+  peer0.vet.petvet.com:
+    container_name: peer0.vet.petvet.com
+    image: hyperledger/fabric-peer:$IMAGE_TAG
+    environment:
+      - FABRIC_CFG_PATH=/var/hyperledger/config
+      - FABRIC_LOGGING_SPEC=WARNING
+      - CORE_PEER_LOCALMSPID=VetMSP
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=pawchain-nets
+      - CORE_PEER_ADDRESS=peer0.vet.petvet.com:7051
+    command: peer node start
+    volumes:
+      - ${PWD}/config/vet:/var/hyperledger/config
+      - ${PWD}/config/crypto-config/peerOrganizations/petvet.com/peers/peer0.vet.petvet.com/msp:/var/hyperledger/msp
+      - ${PWD}/config/crypto-config/peerOrganizations/petvet.com/peers/peer0.vet.petvet.com/tls:/var/hyperledger/tls
+      - /var/run/:/var/run/
+      - peer0.vet.petvet.com:/var/hyperledger/production
+    depends_on:
+      - orderer.pawchain.com
+    ports:
+      - 7055:7051
+      - 7056:7052
+      - 8446:8446
+    networks:
+      - pawchain-nets

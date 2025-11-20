@@ -1,0 +1,46 @@
+{
+	"name": "test-network",
+	"version": "1.0.0",
+	"client": {
+		"tlsEnable": false,
+		"adminCredential": {
+			"id": "admin",
+			"password": "admin"
+		},
+		"enableAuthentication": false,
+		"organization": "ShelterMSP",
+		"connection": {
+			"timeout": {
+				"peer": {
+					"endorser": "300"
+				},
+				"orderer": "300"
+			}
+		}
+	},
+	"channels": {
+		"pawchainchannel": {
+			"peers": {
+				"peer0.shelter.com": {}
+			}
+		}
+	},
+	"organizations": {
+		"ShelterMSP": {
+			"mspid": "ShelterMSP",
+			"adminPrivateKey": {
+				"path": "/tmp/crypto/peerOrganizations/shelter.com/users/Admin@shelter.com/msp/keystore/priv_sk"
+
+			},
+			"peers": ["peer0.shelter.com"],
+			"signedCert": {
+				"path": "/tmp/crypto/peerOrganizations/shelter.com/users/Admin@shelter.com/msp/signcerts/Admin@shelter.com-cert.pem"
+			}
+		}
+	},
+	"peers": {
+		"peer0.shelter.com": {
+			"url": "grpcs://peer0.shelter.com:7051"
+		}
+	}
+}

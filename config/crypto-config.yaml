@@ -1,0 +1,50 @@
+OrdererOrgs:
+  - Name: Orderer
+    Domain: pawchain.com
+    EnableNodeOUs: true
+    Specs:
+      - Hostname: orderer
+        SANS:
+          - "orderer.pawchain.com"
+          - "orderer1.shelter.com"  # Admin
+    Users:
+      Count: 1  # Network admin
+
+PeerOrgs:
+  # Shelter
+  - Name: Shelter
+    Domain: shelter.com
+    EnableNodeOUs: true
+    Specs:
+      - Hostname: peer0.shelter.com
+        CommonName: peer0.shelter.com
+        SANS:
+          - "peer0.shelter.com"
+    Users:
+      Count: 1
+
+  # Adopter Org
+  - Name: Adopter
+    Domain: petadopter.com
+    EnableNodeOUs: true
+    Specs:
+      - Hostname: peer0.adopter.petadopter.com
+        CommonName: peer0.adopter.petadopter.com
+        SANS:
+          - "peer0.adopter.pawchain.com"
+    Users:
+      Count: 1  
+
+  # Vet Org
+  - Name: Vet
+    Domain: petvet.com
+    EnableNodeOUs: true
+    Specs:
+      - Hostname: peer0.vet.petvet.com
+        CommonName: peer0.vet.petvet.com
+        SANS:
+          - "peer0.vet.pawchain.com"
+    Users:
+      Count: 1  
+
+ 
